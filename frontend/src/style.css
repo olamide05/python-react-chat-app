@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee; }
+button { cursor: pointer; }
+input { padding: 10px; border-radius: 8px; border: 1px solid #333; background: #1c1c1c; color: inherit; }
+.login { max-width: 320px; margin: 20vh auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.error { color: #f66; margin: 0; }
+.app { display: flex; height: 100dvh; }
+aside { width: 180px; background: #181818; display: flex; flex-direction: column; padding: 8px; gap: 4px; overflow-y: auto; }
+aside .me { padding: 8px; font-weight: 700; color: #8ab4ff; }
+aside button { text-align: left; background: none; border: 0; color: inherit; padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; }
+aside button.on, aside button:hover { background: #262626; }
+aside b { background: #e33; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+header { padding: 14px; border-bottom: 1px solid #262626; font-weight: 600; }
+.msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.msg { max-width: 75%; background: #242424; padding: 8px 12px; border-radius: 12px; align-self: flex-start; word-break: break-word; }
+.msg.mine { align-self: flex-end; background: #2b5cd6; }
+.from { display: block; font-size: 11px; color: #9ab; margin-bottom: 2px; }
+.composer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #262626; }
+.composer input { flex: 1; }
+.login button, .composer button { padding: 10px 16px; border-radius: 8px; border: 0; background: #2b5cd6; color: #fff; }
+@media (max-width: 560px) { aside { width: 110px; } }
+.time { display: block; font-size: 10px; opacity: .55; margin-top: 2px; text-align: right; }
+.invite { background: #fff; color: #000; padding: 8px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; word-break: break-all; text-align: center; }

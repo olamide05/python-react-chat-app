@@ -1,0 +1,7 @@
+.idea/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+frontend/dist/
+backend/chat.db
