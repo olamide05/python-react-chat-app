@@ -20,3 +20,5 @@ header { padding: 14px; border-bottom: 1px solid #262626; font-weight: 600; }
 .composer input { flex: 1; }
 .login button, .composer button { padding: 10px 16px; border-radius: 8px; border: 0; background: #2b5cd6; color: #fff; }
 @media (max-width: 560px) { aside { width: 110px; } }
+.time { display: block; font-size: 10px; opacity: .55; margin-top: 2px; text-align: right; }
+.invite { background: #fff; color: #000; padding: 8px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; word-break: break-all; text-align: center; }

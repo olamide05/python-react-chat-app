@@ -1,5 +1,7 @@
 import os
 import socket
+import sqlite3
+import time
 
 from flask import Flask, request, send_from_directory
 from flask_socketio import SocketIO, emit
@@ -8,6 +10,54 @@ DIST = os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
 
 app = Flask(__name__, static_folder=None)
 socketio = SocketIO(app, cors_allowed_origins="*")
+
+DB_PATH = os.path.join(os.path.dirname(__file__), "chat.db")
+HISTORY_LIMIT = 200
+
+
+def db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    with db() as conn:
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sender TEXT NOT NULL,
+                recipient TEXT,
+                text TEXT NOT NULL,
+                ts INTEGER NOT NULL
+            )"""
+        )
+
+
+def save_message(msg):
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO messages (sender, recipient, text, ts) VALUES (?, ?, ?, ?)",
+            (msg["from"], msg["to"], msg["text"], msg["ts"]),
+        )
+
+
+def history_for(username):
+    """Lobby messages + private messages involving this user, oldest first."""
+    with db() as conn:
+        rows = conn.execute(
+            """SELECT sender, recipient, text, ts FROM messages
+               WHERE recipient IS NULL OR sender = ? OR recipient = ?
+               ORDER BY id DESC LIMIT ?""",
+            (username, username, HISTORY_LIMIT),
+        ).fetchall()
+    return [
+        {"from": r["sender"], "to": r["recipient"], "text": r["text"], "ts": r["ts"]}
+        for r in reversed(rows)
+    ]
+
+
+init_db()
 
 # sid -> username
 users = {}
@@ -35,6 +85,7 @@ def handle_register(username):
         return
     users[request.sid] = username
     emit("register_result", {"ok": True, "username": username})
+    emit("history", history_for(username))
     broadcast_users()
 
 
@@ -51,7 +102,8 @@ def handle_message(data):
     text = (data.get("text") or "").strip()[:1000]
     if not sender or not text:
         return
-    msg = {"from": sender, "text": text, "to": data.get("to")}
+    msg = {"from": sender, "text": text, "to": data.get("to") or None, "ts": int(time.time())}
+    save_message(msg)
     if msg["to"]:
         target = sid_for(msg["to"])
         if target:
@@ -59,6 +111,11 @@ def handle_message(data):
         emit("message", msg, to=request.sid)  # echo to sender
     else:
         emit("message", msg, broadcast=True)
+
+
+@app.route("/api/info")
+def info():
+    return {"url": f"http://{lan_ip()}:{os.environ.get('PORT', 5000)}"}
 
 
 @app.route("/", defaults={"path": ""})

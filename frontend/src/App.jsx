@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
+import { QRCodeSVG } from 'qrcode.react'
 
 const LOBBY = null
 
@@ -13,6 +14,8 @@ export default function App() {
   const [active, setActive] = useState(LOBBY) // null = lobby, else username
   const [text, setText] = useState('')
   const [unread, setUnread] = useState({})
+  const [joinUrl, setJoinUrl] = useState('')
+  const [showJoin, setShowJoin] = useState(false)
   const bottomRef = useRef(null)
   const activeRef = useRef(active)
   activeRef.current = active
@@ -25,6 +28,7 @@ export default function App() {
       else setError(r.error)
     })
     socket.on('users', setUsers)
+    socket.on('history', setMessages) // replaces local list on (re)connect
     socket.on('message', (m) => {
       setMessages((prev) => [...prev, m])
       // unread tracking: key is the conversation partner (or 'lobby')
@@ -45,6 +49,10 @@ export default function App() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, active])
+
+  useEffect(() => {
+    fetch('/api/info').then((r) => r.json()).then((d) => setJoinUrl(d.url)).catch(() => {})
+  }, [])
 
   const login = (e) => {
     e.preventDefault()
@@ -92,6 +100,13 @@ export default function App() {
     <div className="app">
       <aside>
         <div className="me">{me}</div>
+        <button onClick={() => setShowJoin((v) => !v)}>Invite</button>
+        {showJoin && joinUrl && (
+          <div className="invite">
+            <QRCodeSVG value={joinUrl} size={140} bgColor="#fff" fgColor="#000" />
+            <small>{joinUrl}</small>
+          </div>
+        )}
         <button className={active === LOBBY ? 'on' : ''} onClick={() => open(LOBBY)}>
           # Lobby {unread.lobby > 0 && <b>{unread.lobby}</b>}
         </button>
@@ -110,6 +125,7 @@ export default function App() {
             <div key={i} className={'msg' + (m.from === me ? ' mine' : '')}>
               {m.from !== me && <span className="from">{m.from}</span>}
               {m.text}
+              {m.ts && <span className="time">{new Date(m.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
             </div>
           ))}
           <div ref={bottomRef} />
